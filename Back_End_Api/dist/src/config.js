@@ -16,11 +16,18 @@ if (envPath) {
         }
     }
 }
-// TODO (Neon): sostituisci il placeholder con la connection string di Neon,
-// oppure imposta DATABASE_URL in Back_End_Api/.env (vedi .env.example).
-// Neon fornisce una URL del tipo:
-// postgresql://utente:password@ep-xxx.region.aws.neon.tech/db?sslmode=require
-exports.databaseUrl = process.env.DATABASE_URL ||
-    'postgresql://neondb_owner:npg_SUfl9Oe1agVX@ep-flat-pine-bg45shiv-pooler.c-9.eu-central-1.aws.neon.tech/SimulazioneEsame01?sslmode=require&channel_binding=require';
-exports.jwtSecret = process.env.JWT_SECRET || 'my_jwt_secret';
+// Variabili d'ambiente (vedi .env.example):
+// - DATABASE_URL: connection string di Neon (obbligatoria);
+// - JWT_SECRET: segreto per firmare i JWT (obbligatorio in produzione);
+// - PORT: porta del server (impostata da Render, in locale 3000).
+const isProduction = process.env.NODE_ENV === 'production';
+function required(name) {
+    const value = process.env[name];
+    if (!value) {
+        throw new Error(`Variabile d'ambiente mancante: ${name} (vedi .env.example)`);
+    }
+    return value;
+}
+exports.databaseUrl = required('DATABASE_URL');
+exports.jwtSecret = isProduction ? required('JWT_SECRET') : (process.env.JWT_SECRET || 'my_jwt_secret');
 exports.port = Number(process.env.PORT) || 3000;

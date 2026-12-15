@@ -27,6 +27,30 @@ npm start                # http://localhost:4200, proxy /api -> localhost:3000
 
 Build: `npm run build` in entrambe le cartelle. Test frontend: `npm test`.
 
+## Deploy su Render
+
+Il file `render.yaml` (Blueprint) crea due servizi: `academy-api` (backend) e `academy-web` (frontend statico).
+Il database resta su Neon (le tabelle e il seed vanno gia' eseguiti, vedi sopra).
+
+Variabili d'ambiente:
+
+| Servizio | Variabile | Valore |
+|---|---|---|
+| `academy-api` | `DATABASE_URL` | connection string di Neon (con `sslmode=require`) |
+| `academy-api` | `JWT_SECRET` | stringa lunga e casuale (il Blueprint la genera da solo) |
+| `academy-api` | `NODE_ENV` | `production` |
+| `academy-api` | `NODE_VERSION` | `22` |
+| `academy-web` | `NODE_VERSION` | `22` |
+
+`PORT` la imposta Render. Il frontend non ha variabili: le chiamate `/api/*` vengono girate al backend
+dalla regola di rewrite in `render.yaml` (se il servizio backend non si chiama `academy-api`,
+cambia l'URL di destinazione, oppure aggiungi la regola dalla dashboard: Redirects/Rewrites).
+
+Senza Blueprint, a mano:
+- **Web Service** (root `Back_End_Api`): build `npm install --include=dev && npm run build`, start `npm run start:prod`.
+- **Static Site** (root `Front_End_Angular`): build `npm ci && npm run build`, publish `dist/cart-fe/browser`,
+  rewrite `/api/*` -> `https://<backend>.onrender.com/api/*` e `/*` -> `/index.html`.
+
 ## Credenziali di test
 
 | Ruolo | Email | Password |

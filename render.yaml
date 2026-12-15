@@ -1,0 +1,37 @@
+# Blueprint Render: backend (web service) + frontend (static site).
+# Dopo il primo deploy imposta DATABASE_URL (sync: false = valore inserito a mano nella dashboard).
+services:
+  - type: web
+    name: academy-api
+    runtime: node
+    rootDir: Back_End_Api
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm run start:prod
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+
+  - type: web
+    name: academy-web
+    runtime: static
+    rootDir: Front_End_Angular
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist/cart-fe/browser
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+    routes:
+      # le chiamate /api vanno al backend (sostituisci l'URL con quello reale del tuo servizio)
+      - type: rewrite
+        source: /api/*
+        destination: https://academy-api.onrender.com/api/*
+      # Angular e' una SPA: ogni altra rotta serve index.html
+      - type: rewrite
+        source: /*
+        destination: /index.html
