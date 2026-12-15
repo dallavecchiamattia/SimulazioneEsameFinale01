@@ -1,18 +1,17 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { catchError, map, of, switchMap, tap } from 'rxjs';
 import { CourseAssignment } from '../../entities';
 import { AuthService } from '../../services/auth.service';
-import { ConfirmService } from '../../services/confirm.service';
 import { CourseAssignmentService } from '../../services/course-assignment.service';
 import { CompleteDialogComponent } from '../../components/complete-dialog/complete-dialog.component';
 import { LoadStateComponent } from '../../components/load-state/load-state.component';
 import { StatusBadgeComponent } from '../../components/status-badge/status-badge.component';
 import { getApiErrorMessage } from '../../utils/api-error';
-import { canChange, canComplete, dueInfo } from '../../utils/assignment-utils';
+import { canComplete, dueInfo } from '../../utils/assignment-utils';
 
 // Dettaglio di una assegnazione (GET /api/assegnazioni-corsi/:id), usato da dipendente e referente.
 @Component({
@@ -23,15 +22,12 @@ import { canChange, canComplete, dueInfo } from '../../utils/assignment-utils';
 })
 export class AssignmentDetailComponent {
   private route = inject(ActivatedRoute);
-  private router = inject(Router);
   private assignmentSrv = inject(CourseAssignmentService);
   private modal = inject(NgbModal);
-  private confirmSrv = inject(ConfirmService);
   protected authSrv = inject(AuthService);
 
   loading = signal(true);
   errorMessage = signal<string | null>(null);
-  actionError = signal<string | null>(null);
   successMessage = signal<string | null>(null);
   private reload = signal(0);
 
@@ -59,7 +55,6 @@ export class AssignmentDetailComponent {
   protected isAdmin = this.authSrv.isAdmin;
   protected backLink = computed(() => this.isAdmin() ? '/assegnazioni' : '/i-miei-corsi');
   protected canComplete = canComplete;
-  protected canChange = canChange;
   protected dueInfo = dueInfo;
 
   retry() {
@@ -67,7 +62,6 @@ export class AssignmentDetailComponent {
   }
 
   async complete(assignment: CourseAssignment) {
-    this.actionError.set(null);
     const ref = this.modal.open(CompleteDialogComponent, { centered: true });
     ref.componentInstance.assignment = assignment;
     try {
@@ -79,36 +73,4 @@ export class AssignmentDetailComponent {
     }
   }
 
-  async cancel(assignment: CourseAssignment) {
-    this.actionError.set(null);
-    const ok = await this.confirmSrv.ask({
-      title: 'Annulla assegnazione',
-      message: `Vuoi annullare l'assegnazione di «${assignment.courseTitleSnapshot}» a ${assignment.employeeFullName}?`,
-      confirmLabel: 'Annulla assegnazione',
-      danger: true
-    });
-    if (!ok) return;
-    this.assignmentSrv.cancel(assignment.id).subscribe({
-      next: () => {
-        this.successMessage.set('Assegnazione annullata.');
-        this.retry();
-      },
-      error: err => this.actionError.set(getApiErrorMessage(err))
-    });
-  }
-
-  async remove(assignment: CourseAssignment) {
-    this.actionError.set(null);
-    const ok = await this.confirmSrv.ask({
-      title: 'Elimina assegnazione',
-      message: `Vuoi eliminare definitivamente l'assegnazione di «${assignment.courseTitleSnapshot}» a ${assignment.employeeFullName}?`,
-      confirmLabel: 'Elimina',
-      danger: true
-    });
-    if (!ok) return;
-    this.assignmentSrv.remove(assignment.id).subscribe({
-      next: () => this.router.navigate(['/assegnazioni']),
-      error: err => this.actionError.set(getApiErrorMessage(err))
-    });
-  }
 }

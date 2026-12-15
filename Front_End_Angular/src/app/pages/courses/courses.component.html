@@ -19,7 +19,7 @@
     </div>
   }
 
-  <app-load-state [loading]="loading()" [errorMessage]="errorMessage()" (retry)="retry()" />
+  <app-load-state [errorMessage]="errorMessage()" (retry)="retry()" />
 
   @if (result(); as res) {
     @if (res.data.length === 0 && !loading()) {

@@ -32,7 +32,6 @@ export class AssignmentFormComponent {
   loadError = signal<string | null>(null);
   submitting = signal(false);
   errorMessage = signal<string | null>(null);
-  courseInactiveHint = signal(false);
 
   employees = signal<Employee[]>([]);
   courses = signal<Course[]>([]);
@@ -68,7 +67,6 @@ export class AssignmentFormComponent {
         if (existing) {
           this.existing.set(existing);
           const courseActive = courses.data.some(c => c.id === existing.courseId);
-          this.courseInactiveHint.set(!courseActive);
           this.form.patchValue({
             employeeId: existing.employeeId,
             courseId: courseActive ? existing.courseId! : '',

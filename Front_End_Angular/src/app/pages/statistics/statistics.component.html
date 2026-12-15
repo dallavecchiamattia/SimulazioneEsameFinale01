@@ -22,7 +22,7 @@
     </div>
   </form>
 
-  <app-load-state [loading]="loading()" [errorMessage]="errorMessage()" (retry)="retry()" />
+  <app-load-state [errorMessage]="errorMessage()" (retry)="retry()" />
 
   @if (rows(); as rows) {
     @if (empty()) {
@@ -50,9 +50,7 @@
                 <div class="d-flex align-items-center gap-2">
                   <div class="progress flex-grow-1" role="progressbar" [attr.aria-valuenow]="row.stats.percentualeCompletamento"
                        aria-valuemin="0" aria-valuemax="100">
-                    <div class="progress-bar" [class.bg-success]="row.stats.percentualeCompletamento >= 66"
-                         [class.bg-warning]="row.stats.percentualeCompletamento >= 33 && row.stats.percentualeCompletamento < 66"
-                         [class.bg-danger]="row.stats.percentualeCompletamento < 33"
+                    <div class="progress-bar"
                          [style.width.%]="row.stats.percentualeCompletamento"></div>
                   </div>
                   <span class="text-nowrap">{{ row.stats.percentualeCompletamento.toFixed(2).replace('.', ',') }}%</span>

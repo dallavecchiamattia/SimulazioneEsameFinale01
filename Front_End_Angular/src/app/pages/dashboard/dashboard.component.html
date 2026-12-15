@@ -14,7 +14,7 @@
     </div>
   </div>
 
-  <app-load-state [loading]="loading()" [errorMessage]="errorMessage()" (retry)="load()" />
+  <app-load-state [errorMessage]="errorMessage()" (retry)="load()" />
 
   @if (counters(); as c) {
     @if (isAdmin()) {

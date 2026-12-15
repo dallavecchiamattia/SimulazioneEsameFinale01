@@ -1,7 +1,7 @@
 <div class="container mt-4" style="max-width: 720px">
   <h2>{{ editing ? 'Modifica corso' : 'Nuovo corso' }}</h2>
 
-  <app-load-state [loading]="loading()" [errorMessage]="loadError()" (retry)="load()" />
+  <app-load-state [errorMessage]="loadError()" (retry)="load()" />
 
   @if (!loading() && !loadError()) {
     <form [formGroup]="form" (ngSubmit)="submit()" class="card card-body">

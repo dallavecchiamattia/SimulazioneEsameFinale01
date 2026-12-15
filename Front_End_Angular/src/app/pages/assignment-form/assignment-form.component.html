@@ -1,7 +1,7 @@
 <div class="container mt-4" style="max-width: 720px">
   <h2>{{ editing ? 'Modifica assegnazione' : 'Assegna corso' }}</h2>
 
-  <app-load-state [loading]="loading()" [errorMessage]="loadError()" (retry)="load()" />
+  <app-load-state [errorMessage]="loadError()" (retry)="load()" />
 
   @if (!loading() && !loadError()) {
     <form [formGroup]="form" (ngSubmit)="submit()" class="card card-body">
@@ -31,9 +31,6 @@
             <option [value]="course.id">{{ course.title }} · {{ course.category }} ({{ course.durationHours }} h)</option>
           }
         </select>
-        @if (courseInactiveHint()) {
-          <div class="form-text text-warning-emphasis">Il corso originale non è più attivo: scegli un corso attivo per salvare le modifiche.</div>
-        }
         @if (form.controls.courseId.touched && form.controls.courseId.hasError('required')) {
           <div class="text-danger">Seleziona un corso</div>
         }
