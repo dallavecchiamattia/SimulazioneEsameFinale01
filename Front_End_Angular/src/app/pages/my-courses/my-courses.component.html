@@ -1,0 +1,75 @@
+<div class="container mt-4">
+  <h2>I miei corsi</h2>
+
+  <ul class="nav nav-pills my-3">
+    @for (tab of tabs; track tab.label) {
+      <li class="nav-item">
+        <button type="button" class="nav-link" [class.active]="(filters().status ?? null) === tab.status"
+                (click)="setTab(tab.status)">{{ tab.label }}</button>
+      </li>
+    }
+  </ul>
+
+  <app-assignment-filter
+    [filters]="filters()"
+    [categories]="categories()"
+    (filterChange)="setFilters($event)" />
+
+  @if (successMessage()) {
+    <div class="alert alert-success alert-dismissible" role="alert">
+      {{ successMessage() }}
+      <button type="button" class="btn-close" aria-label="Chiudi" (click)="successMessage.set(null)"></button>
+    </div>
+  }
+
+  <app-load-state [loading]="loading()" [errorMessage]="errorMessage()" (retry)="retry()" />
+
+  @if (result(); as res) {
+    @if (res.data.length === 0 && !loading()) {
+      <div class="alert alert-info">Nessuna assegnazione trovata con i filtri selezionati.</div>
+    } @else if (res.data.length > 0) {
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr>
+              <th>Titolo</th>
+              <th>Categoria</th>
+              <th>Durata</th>
+              <th>Assegnato il</th>
+              <th>Scadenza</th>
+              <th>Stato</th>
+              <th>Completato il</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (a of res.data; track a.id) {
+              @let due = dueInfo(a);
+              <tr class="row-link" [class.table-danger]="due?.level === 'danger'" [class.table-warning]="due?.level === 'warning'"
+                  (click)="open(a)">
+                <td class="fw-medium">{{ a.courseTitleSnapshot }}</td>
+                <td>{{ a.courseCategorySnapshot }}</td>
+                <td>{{ a.courseDurationHours !== null ? a.courseDurationHours + ' h' : '—' }}</td>
+                <td>{{ a.assignedAt | date: 'dd/MM/yyyy' }}</td>
+                <td>
+                  {{ a.dueDate | date: 'dd/MM/yyyy' }}
+                  @if (due) {
+                    <div class="small fw-semibold" [class.text-danger]="due.level === 'danger'" [class.text-warning-emphasis]="due.level === 'warning'">{{ due.label }}</div>
+                  }
+                </td>
+                <td><app-status-badge [status]="a.status" /></td>
+                <td>{{ a.completedAt ? (a.completedAt | date: 'dd/MM/yyyy') : '—' }}</td>
+                <td class="text-end text-nowrap">
+                  @if (canComplete(a)) {
+                    <button type="button" class="btn btn-sm btn-success" (click)="$event.stopPropagation(); complete(a)">Completa</button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-pagination [pagination]="res.pagination" (pageChange)="setPage($event)" />
+    }
+  }
+</div>

@@ -23,7 +23,6 @@ export class RegisterComponent {
     firstName: ['', { validators: [Validators.required] }],
     lastName: ['', { validators: [Validators.required] }],
     username: ['', { validators: [Validators.required, Validators.email] }],
-    picture: ['', { validators: [Validators.pattern(/^https?:\/\/\S+$/)] }],
     password: ['', { validators: [Validators.required, passwordValidator] }],
     confirmPassword: ['', { validators: [Validators.required] }]
   }, { validators: passwordsMatchValidator });
@@ -46,7 +45,7 @@ export class RegisterComponent {
       return;
     }
 
-    const { username, password, firstName, lastName, picture } = this.registerForm.getRawValue();
+    const { username, password, firstName, lastName } = this.registerForm.getRawValue();
 
     this.submitting.set(true);
     this.errorMessage.set(null);
@@ -56,8 +55,7 @@ export class RegisterComponent {
       username: username!.trim(),
       password: password!,
       firstName: firstName!.trim(),
-      lastName: lastName!.trim(),
-      picture: picture?.trim() || undefined
+      lastName: lastName!.trim()
     })
       .pipe(finalize(() => this.submitting.set(false)))
       .subscribe({

@@ -1,0 +1,68 @@
+<div class="container mt-4">
+  <h2>Statistiche</h2>
+
+  <form [formGroup]="filterForm" (ngSubmit)="apply()" class="filters mb-3">
+    <div class="row g-3 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label" for="s-mese">Mese</label>
+        <input id="s-mese" type="month" class="form-control" formControlName="mese">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="s-categoria">Categoria</label>
+        <select id="s-categoria" class="form-select" formControlName="categoria">
+          <option value="">Tutte</option>
+          @for (category of categories(); track category) {
+            <option [value]="category">{{ category }}</option>
+          }
+        </select>
+      </div>
+      <div class="col-md-auto">
+        <button type="submit" class="btn btn-primary" [disabled]="filterForm.invalid">Applica</button>
+      </div>
+    </div>
+  </form>
+
+  <app-load-state [loading]="loading()" [errorMessage]="errorMessage()" (retry)="retry()" />
+
+  @if (rows(); as rows) {
+    @if (empty()) {
+      <div class="alert alert-info">Nessuna assegnazione nel periodo selezionato ({{ mese() }}).</div>
+    } @else {
+      <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Mese</th>
+            <th>Categoria</th>
+            <th class="text-end">Assegnazioni</th>
+            <th class="text-end">Completamenti</th>
+            <th style="min-width: 200px">Completamento</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows; track row.label) {
+            <tr [class.table-secondary]="row.total" [class.fw-bold]="row.total">
+              <td>{{ row.stats.mese }}</td>
+              <td>{{ row.label }}</td>
+              <td class="text-end">{{ row.stats.numeroAssegnazioni }}</td>
+              <td class="text-end">{{ row.stats.numeroCompletamenti }}</td>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="progress flex-grow-1" role="progressbar" [attr.aria-valuenow]="row.stats.percentualeCompletamento"
+                       aria-valuemin="0" aria-valuemax="100">
+                    <div class="progress-bar" [class.bg-success]="row.stats.percentualeCompletamento >= 66"
+                         [class.bg-warning]="row.stats.percentualeCompletamento >= 33 && row.stats.percentualeCompletamento < 66"
+                         [class.bg-danger]="row.stats.percentualeCompletamento < 33"
+                         [style.width.%]="row.stats.percentualeCompletamento"></div>
+                  </div>
+                  <span class="text-nowrap">{{ row.stats.percentualeCompletamento.toFixed(2).replace('.', ',') }}%</span>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      </div>
+    }
+  }
+</div>

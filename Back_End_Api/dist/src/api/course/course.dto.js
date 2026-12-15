@@ -6,9 +6,11 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.UpdateCourseDto = exports.CreateCourseDto = void 0;
+exports.QueryCourseDto = exports.UpdateCourseDto = exports.CreateCourseDto = void 0;
 const class_transformer_1 = require("class-transformer");
 const class_validator_1 = require("class-validator");
+const pagination_1 = require("../../utils/pagination");
+const query_params_1 = require("../../utils/query-params");
 const trimString = ({ value }) => typeof value === 'string' ? value.trim() : value;
 class CreateCourseDto {
 }
@@ -61,3 +63,27 @@ __decorate([
 __decorate([
     (0, class_validator_1.IsBoolean)()
 ], UpdateCourseDto.prototype, "mandatory", void 0);
+// Filtri combinabili e paginazione di GET /api/corsi.
+class QueryCourseDto extends pagination_1.PaginationQueryDto {
+}
+exports.QueryCourseDto = QueryCourseDto;
+__decorate([
+    (0, class_transformer_1.Transform)(query_params_1.toOptionalString),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)()
+], QueryCourseDto.prototype, "search", void 0);
+__decorate([
+    (0, class_transformer_1.Transform)(query_params_1.toOptionalString),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)()
+], QueryCourseDto.prototype, "categoria", void 0);
+__decorate([
+    (0, class_transformer_1.Transform)(query_params_1.toBoolean),
+    (0, class_validator_1.IsBoolean)(),
+    (0, class_validator_1.IsOptional)()
+], QueryCourseDto.prototype, "active", void 0);
+__decorate([
+    (0, class_transformer_1.Transform)(query_params_1.toBoolean),
+    (0, class_validator_1.IsBoolean)(),
+    (0, class_validator_1.IsOptional)()
+], QueryCourseDto.prototype, "mandatory", void 0);

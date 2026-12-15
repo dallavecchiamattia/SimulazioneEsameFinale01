@@ -1,69 +1,43 @@
 import { Routes } from '@angular/router';
-import { CheckoutComponent } from './pages/checkout/checkout.component';
-import { ProductListComponent } from './pages/product-list/product-list.component';
-import { ProductDetailComponent } from './pages/product-detail/product-detail.component';
-import { ProductContainerComponent } from './pages/product-container/product-container.component';
-import { ProductTableComponent } from './pages/product-table/product-table.component';
 import { LoginComponent } from './pages/login/login.component';
 import { RegisterComponent } from './pages/register/register.component';
-import { AdminComponent } from './pages/admin/admin.component';
 import { NotFoundComponent } from './pages/not-found/not-found.component';
-import { authGuard } from './utils/auth.guard';
+import { DashboardComponent } from './pages/dashboard/dashboard.component';
+import { MyCoursesComponent } from './pages/my-courses/my-courses.component';
+import { AssignmentDetailComponent } from './pages/assignment-detail/assignment-detail.component';
+import { AssignmentsComponent } from './pages/assignments/assignments.component';
+import { AssignmentFormComponent } from './pages/assignment-form/assignment-form.component';
+import { CoursesComponent } from './pages/courses/courses.component';
+import { CourseFormComponent } from './pages/course-form/course-form.component';
+import { EmployeesComponent } from './pages/employees/employees.component';
+import { StatisticsComponent } from './pages/statistics/statistics.component';
+import { authGuard, homeGuard } from './utils/auth.guard';
 import { roleGuard } from './utils/role.guard';
 
+const admin = { canActivate: [roleGuard], data: { roles: ['admin'] } };
+const employee = { canActivate: [roleGuard], data: { roles: ['user'] } };
+
 export const routes: Routes = [
-  {
-    path: 'checkout',
-    component: CheckoutComponent,
-    canActivate: [authGuard]
-  },
-  {
-    // Vista a card (con filtro, dettaglio e carrello laterale)
-    path: 'products',
-    component: ProductContainerComponent,
-    children: [
-      {
-        path: '',
-        component: ProductListComponent
-      },
-      {
-        path: ':id',
-        component: ProductDetailComponent
-      }
-    ]
-  },
-  {
-    // Vista alternativa a tabella, stessa API delle card
-    path: 'products-table',
-    component: ProductContainerComponent,
-    children: [
-      {
-        path: '',
-        component: ProductTableComponent
-      }
-    ]
-  },
-  {
-    path: 'admin',
-    component: AdminComponent,
-    canActivate: [roleGuard],
-    data: { roles: ['admin'] }
-  },
-  {
-    path: 'login',
-    component: LoginComponent
-  },
-  {
-    path: 'register',
-    component: RegisterComponent
-  },
-  {
-    path: '',
-    redirectTo: '/products',
-    pathMatch: 'full'
-  },
-  {
-    path: '**',
-    component: NotFoundComponent
-  }
+  // '' -> dashboard se autenticato, altrimenti login
+  { path: '', pathMatch: 'full', canActivate: [homeGuard], children: [] },
+  { path: 'dashboard', component: DashboardComponent, canActivate: [authGuard] },
+
+  // Area dipendente
+  { path: 'i-miei-corsi', component: MyCoursesComponent, ...employee },
+  { path: 'i-miei-corsi/:id', component: AssignmentDetailComponent, ...employee },
+
+  // Area referente Academy
+  { path: 'catalogo', component: CoursesComponent, ...admin },
+  { path: 'catalogo/nuovo', component: CourseFormComponent, ...admin },
+  { path: 'catalogo/:id/modifica', component: CourseFormComponent, ...admin },
+  { path: 'assegnazioni', component: AssignmentsComponent, ...admin },
+  { path: 'assegnazioni/nuova', component: AssignmentFormComponent, ...admin },
+  { path: 'assegnazioni/:id', component: AssignmentDetailComponent, ...admin },
+  { path: 'assegnazioni/:id/modifica', component: AssignmentFormComponent, ...admin },
+  { path: 'dipendenti', component: EmployeesComponent, ...admin },
+  { path: 'statistiche', component: StatisticsComponent, ...admin },
+
+  { path: 'login', component: LoginComponent },
+  { path: 'register', component: RegisterComponent },
+  { path: '**', component: NotFoundComponent }
 ];

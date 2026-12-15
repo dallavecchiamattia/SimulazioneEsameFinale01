@@ -1,0 +1,74 @@
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Assegnazioni</h2>
+    <a routerLink="/assegnazioni/nuova" class="btn btn-primary">Assegna corso</a>
+  </div>
+
+  <app-assignment-filter
+    [admin]="true"
+    [filters]="filters()"
+    [categories]="categories()"
+    [employees]="employees()"
+    [courses]="courses()"
+    (filterChange)="setFilters($event)" />
+
+  @if (successMessage()) {
+    <div class="alert alert-success alert-dismissible" role="alert">
+      {{ successMessage() }}
+      <button type="button" class="btn-close" aria-label="Chiudi" (click)="successMessage.set(null)"></button>
+    </div>
+  }
+  @if (actionError()) {
+    <div class="alert alert-danger alert-dismissible" role="alert">
+      {{ actionError() }}
+      <button type="button" class="btn-close" aria-label="Chiudi" (click)="actionError.set(null)"></button>
+    </div>
+  }
+
+  <app-load-state [loading]="loading()" [errorMessage]="errorMessage()" (retry)="retry()" />
+
+  @if (result(); as res) {
+    @if (res.data.length === 0 && !loading()) {
+      <div class="alert alert-info">Nessuna assegnazione trovata con i filtri selezionati.</div>
+    } @else if (res.data.length > 0) {
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr>
+              <th>Dipendente</th>
+              <th>Corso</th>
+              <th>Categoria</th>
+              <th>Assegnato il</th>
+              <th>Scadenza</th>
+              <th>Stato</th>
+              <th>Completato il</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (a of res.data; track a.id) {
+              <tr class="row-link" (click)="open(a)">
+                <td>{{ a.employeeFullName }}</td>
+                <td class="fw-medium">{{ a.courseTitleSnapshot }}</td>
+                <td>{{ a.courseCategorySnapshot }}</td>
+                <td>{{ a.assignedAt | date: 'dd/MM/yyyy' }}</td>
+                <td>{{ a.dueDate | date: 'dd/MM/yyyy' }}</td>
+                <td><app-status-badge [status]="a.status" /></td>
+                <td>{{ a.completedAt ? (a.completedAt | date: 'dd/MM/yyyy') : '—' }}</td>
+                <td class="text-end text-nowrap">
+                  <a class="btn btn-sm btn-outline-primary" [class.disabled]="!canChange(a)" (click)="$event.stopPropagation()"
+                     [attr.aria-disabled]="!canChange(a)" [routerLink]="['/assegnazioni', a.id, 'modifica']">Modifica</a>
+                  <button type="button" class="btn btn-sm btn-outline-warning ms-1" [disabled]="!canChange(a)"
+                          [title]="canChange(a) ? '' : 'Operazione non consentita per lo stato ' + a.status"
+                          (click)="$event.stopPropagation(); cancel(a)">Annulla</button>
+                  <button type="button" class="btn btn-sm btn-outline-danger ms-1" (click)="$event.stopPropagation(); remove(a)">Elimina</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-pagination [pagination]="res.pagination" (pageChange)="setPage($event)" />
+    }
+  }
+</div>

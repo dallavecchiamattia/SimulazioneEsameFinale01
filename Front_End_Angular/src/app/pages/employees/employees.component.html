@@ -1,0 +1,50 @@
+<div class="container mt-4">
+  <h2>Dipendenti</h2>
+
+  <form [formGroup]="searchForm" (ngSubmit)="search()" class="filters mb-3">
+    <div class="row g-3 align-items-end">
+      <div class="col-md-6">
+        <label class="form-label" for="e-search">Ricerca</label>
+        <input id="e-search" type="text" class="form-control" placeholder="Nome, cognome o username" formControlName="search">
+      </div>
+      <div class="col-md-auto">
+        <button type="submit" class="btn btn-primary">Cerca</button>
+        <button type="button" class="btn btn-outline-secondary ms-2" (click)="reset()">Reset</button>
+      </div>
+    </div>
+  </form>
+
+  <app-load-state [loading]="loading()" [errorMessage]="errorMessage()" (retry)="retry()" />
+
+  @if (result(); as res) {
+    @if (res.data.length === 0 && !loading()) {
+      <div class="alert alert-info">Nessun dipendente trovato.</div>
+    } @else if (res.data.length > 0) {
+      <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Cognome</th>
+            <th>Nome</th>
+            <th>Username</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (employee of res.data; track employee.id) {
+            <tr>
+              <td>{{ employee.lastName }}</td>
+              <td>{{ employee.firstName }}</td>
+              <td>{{ employee.username ?? '—' }}</td>
+              <td class="text-end">
+                <a class="btn btn-sm btn-outline-primary" routerLink="/assegnazioni" [queryParams]="{ employeeId: employee.id }">Vedi assegnazioni</a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      </div>
+      <app-pagination [pagination]="res.pagination" (pageChange)="setPage($event)" />
+    }
+  }
+</div>

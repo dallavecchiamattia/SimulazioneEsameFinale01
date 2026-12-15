@@ -6,8 +6,12 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.CompleteCourseAssignmentDto = exports.UpdateCourseAssignmentDto = exports.CreateCourseAssignmentDto = void 0;
+exports.QueryCourseAssignmentDto = exports.CompleteCourseAssignmentDto = exports.UpdateCourseAssignmentDto = exports.CreateCourseAssignmentDto = void 0;
+const class_transformer_1 = require("class-transformer");
 const class_validator_1 = require("class-validator");
+const pagination_1 = require("../../utils/pagination");
+const query_params_1 = require("../../utils/query-params");
+const course_assignment_entity_1 = require("./course-assignment.entity");
 function isValidDateOnly(value) {
     if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
         return false;
@@ -69,3 +73,45 @@ exports.CompleteCourseAssignmentDto = CompleteCourseAssignmentDto;
 __decorate([
     IsDateOnly()
 ], CompleteCourseAssignmentDto.prototype, "completedAt", void 0);
+// Filtri combinabili e paginazione di GET /api/assegnazioni-corsi.
+class QueryCourseAssignmentDto extends pagination_1.PaginationQueryDto {
+}
+exports.QueryCourseAssignmentDto = QueryCourseAssignmentDto;
+__decorate([
+    (0, class_validator_1.IsUUID)(),
+    (0, class_validator_1.IsOptional)()
+], QueryCourseAssignmentDto.prototype, "employeeId", void 0);
+__decorate([
+    (0, class_validator_1.IsUUID)(),
+    (0, class_validator_1.IsOptional)()
+], QueryCourseAssignmentDto.prototype, "courseId", void 0);
+__decorate([
+    (0, class_transformer_1.Transform)(query_params_1.toOptionalString),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)()
+], QueryCourseAssignmentDto.prototype, "categoria", void 0);
+__decorate([
+    (0, class_validator_1.IsIn)(course_assignment_entity_1.COURSE_ASSIGNMENT_STATUSES),
+    (0, class_validator_1.IsOptional)()
+], QueryCourseAssignmentDto.prototype, "status", void 0);
+__decorate([
+    IsDateOnly(),
+    (0, class_validator_1.IsOptional)()
+], QueryCourseAssignmentDto.prototype, "assignedFrom", void 0);
+__decorate([
+    IsDateOnly(),
+    (0, class_validator_1.IsOptional)()
+], QueryCourseAssignmentDto.prototype, "assignedTo", void 0);
+__decorate([
+    IsDateOnly(),
+    (0, class_validator_1.IsOptional)()
+], QueryCourseAssignmentDto.prototype, "dueFrom", void 0);
+__decorate([
+    IsDateOnly(),
+    (0, class_validator_1.IsOptional)()
+], QueryCourseAssignmentDto.prototype, "dueTo", void 0);
+__decorate([
+    (0, class_transformer_1.Transform)(query_params_1.toOptionalString),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)()
+], QueryCourseAssignmentDto.prototype, "search", void 0);

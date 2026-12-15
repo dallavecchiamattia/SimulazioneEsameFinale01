@@ -1,12 +1,12 @@
 import { Response, NextFunction } from 'express';
 import { TypedRequest } from '../../utils/typed-request';
-import { CreateCourseAssignmentDto, UpdateCourseAssignmentDto, CompleteCourseAssignmentDto } from './course-assignment.dto';
+import { CreateCourseAssignmentDto, UpdateCourseAssignmentDto, CompleteCourseAssignmentDto, QueryCourseAssignmentDto } from './course-assignment.dto';
 import courseAssignmentSrv from './course-assignment.service';
 import { NotFoundError } from '../../errors/not-found.error';
 
-export const list = async (req: TypedRequest<any, any, any>, res: Response, next: NextFunction) => {
+export const list = async (req: TypedRequest<any, QueryCourseAssignmentDto, any>, res: Response, next: NextFunction) => {
   try {
-    const results = await courseAssignmentSrv.find(req.user!);
+    const results = await courseAssignmentSrv.find(req.query, req.user!);
     res.json(results);
   } catch(err) {
     next(err);

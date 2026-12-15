@@ -1,0 +1,10 @@
+<div class="modal-header">
+  <h5 class="modal-title">{{ title }}</h5>
+  <button type="button" class="btn-close" aria-label="Chiudi" (click)="modal.dismiss()"></button>
+</div>
+<div class="modal-body">{{ message }}</div>
+<div class="modal-footer">
+  <button type="button" class="btn btn-outline-secondary" (click)="modal.dismiss()">Indietro</button>
+  <button type="button" class="btn" [class.btn-danger]="danger" [class.btn-primary]="!danger"
+          (click)="modal.close(true)">{{ confirmLabel }}</button>
+</div>

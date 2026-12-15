@@ -6,7 +6,7 @@ import { AuthService } from '../services/auth.service';
 // Rotta protetta per ruolo, es:
 // { path: 'admin', component: AdminComponent, canActivate: [roleGuard], data: { roles: ['admin'] } }
 // - non autenticato -> /login?dest=<url richiesta>
-// - autenticato ma senza ruolo -> /products
+// - autenticato ma senza ruolo -> /dashboard
 export const roleGuard: CanActivateFn = (
   route: ActivatedRouteSnapshot,
   state: RouterStateSnapshot
@@ -23,7 +23,7 @@ export const roleGuard: CanActivateFn = (
       }
 
       if (roles?.length && !roles.some(role => authSrv.hasRole(role))) {
-        return router.createUrlTree(['/products']);
+        return router.createUrlTree(['/dashboard']);
       }
 
       return true;

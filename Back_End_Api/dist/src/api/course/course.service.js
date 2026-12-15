@@ -12,16 +12,50 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.CourseService = void 0;
 const drizzle_orm_1 = require("drizzle-orm");
 const database_1 = require("../../database");
+const pagination_1 = require("../../utils/pagination");
+const query_params_1 = require("../../utils/query-params");
+const validation_error_1 = require("../../errors/validation-error");
+const course_assignment_model_1 = require("../course-assignment/course-assignment.model");
 const course_model_1 = require("./course.model");
 class CourseService {
-    find(onlyActive) {
+    // onlyActive = true per gli utenti non admin: vedono solo corsi attivi e il
+    // parametro "active" viene ignorato, cosi' non possono ottenere corsi disattivati.
+    find(filters, onlyActive) {
         return __awaiter(this, void 0, void 0, function* () {
-            const rows = yield database_1.db
-                .select()
-                .from(course_model_1.CourseModel)
-                .where(onlyActive ? (0, drizzle_orm_1.eq)(course_model_1.CourseModel.active, true) : undefined)
-                .orderBy((0, drizzle_orm_1.asc)(course_model_1.CourseModel.title));
-            return rows;
+            const { search, categoria, active, mandatory, page, limit } = filters;
+            const conditions = [];
+            if (onlyActive) {
+                conditions.push((0, drizzle_orm_1.eq)(course_model_1.CourseModel.active, true));
+            }
+            else if (active !== undefined) {
+                conditions.push((0, drizzle_orm_1.eq)(course_model_1.CourseModel.active, active));
+            }
+            if (mandatory !== undefined) {
+                conditions.push((0, drizzle_orm_1.eq)(course_model_1.CourseModel.mandatory, mandatory));
+            }
+            if (categoria !== undefined) {
+                conditions.push((0, drizzle_orm_1.sql) `lower(${course_model_1.CourseModel.category}) = lower(${categoria})`);
+            }
+            if (search !== undefined) {
+                const pattern = (0, query_params_1.containsPattern)(search);
+                conditions.push((0, drizzle_orm_1.or)((0, drizzle_orm_1.ilike)(course_model_1.CourseModel.title, pattern), (0, drizzle_orm_1.ilike)(course_model_1.CourseModel.description, pattern)));
+            }
+            // Stesse condizioni per dati e conteggio totale.
+            const where = (0, drizzle_orm_1.and)(...conditions);
+            const [rows, [{ totalItems }]] = yield Promise.all([
+                database_1.db
+                    .select()
+                    .from(course_model_1.CourseModel)
+                    .where(where)
+                    .orderBy((0, drizzle_orm_1.asc)(course_model_1.CourseModel.title), (0, drizzle_orm_1.asc)(course_model_1.CourseModel.id))
+                    .limit(limit)
+                    .offset((0, pagination_1.pageOffset)(page, limit)),
+                database_1.db
+                    .select({ totalItems: (0, drizzle_orm_1.count)() })
+                    .from(course_model_1.CourseModel)
+                    .where(where)
+            ]);
+            return (0, pagination_1.paginated)(rows, page, limit, totalItems);
         });
     }
     getById(id_1) {
@@ -82,8 +116,22 @@ class CourseService {
             return (_a = rows[0]) !== null && _a !== void 0 ? _a : null;
         });
     }
+    // Un corso con assegnazioni collegate non puo' essere eliminato: va disattivato.
     remove(id) {
         return __awaiter(this, void 0, void 0, function* () {
+            const [{ linked }] = yield database_1.db
+                .select({ linked: (0, drizzle_orm_1.count)() })
+                .from(course_assignment_model_1.CourseAssignmentModel)
+                .where((0, drizzle_orm_1.eq)(course_assignment_model_1.CourseAssignmentModel.courseId, id));
+            if (linked > 0) {
+                throw new validation_error_1.ValidationError([{
+                        property: 'id',
+                        value: id,
+                        constraints: {
+                            id: 'Il corso non può essere eliminato perché ha assegnazioni collegate.'
+                        }
+                    }]);
+            }
             const rows = yield database_1.db
                 .delete(course_model_1.CourseModel)
                 .where((0, drizzle_orm_1.eq)(course_model_1.CourseModel.id, id))

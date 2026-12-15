@@ -17,7 +17,7 @@ const course_assignment_service_1 = __importDefault(require("./course-assignment
 const not_found_error_1 = require("../../errors/not-found.error");
 const list = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const results = yield course_assignment_service_1.default.find(req.user);
+        const results = yield course_assignment_service_1.default.find(req.query, req.user);
         res.json(results);
     }
     catch (err) {

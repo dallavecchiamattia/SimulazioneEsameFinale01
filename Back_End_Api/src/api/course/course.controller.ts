@@ -1,13 +1,13 @@
 import { Response, NextFunction } from 'express';
 import { TypedRequest } from '../../utils/typed-request';
-import { CreateCourseDto, UpdateCourseDto } from './course.dto';
+import { CreateCourseDto, QueryCourseDto, UpdateCourseDto } from './course.dto';
 import courseSrv from './course.service';
 import { NotFoundError } from '../../errors/not-found.error';
 
-export const list = async (req: TypedRequest<any, any, any>, res: Response, next: NextFunction) => {
+export const list = async (req: TypedRequest<any, QueryCourseDto, any>, res: Response, next: NextFunction) => {
   try {
     const onlyActive = req.user!.role !== 'admin';
-    const results = await courseSrv.find(onlyActive);
+    const results = await courseSrv.find(req.query, onlyActive);
     res.json(results);
   } catch(err) {
     next(err);

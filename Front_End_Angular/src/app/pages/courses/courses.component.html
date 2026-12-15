@@ -1,0 +1,68 @@
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Catalogo corsi</h2>
+    <a routerLink="/catalogo/nuovo" class="btn btn-primary">Nuovo corso</a>
+  </div>
+
+  <app-course-filter [filters]="filters()" [categories]="categories()" (filterChange)="setFilters($event)" />
+
+  @if (successMessage()) {
+    <div class="alert alert-success alert-dismissible" role="alert">
+      {{ successMessage() }}
+      <button type="button" class="btn-close" aria-label="Chiudi" (click)="successMessage.set(null)"></button>
+    </div>
+  }
+  @if (actionError()) {
+    <div class="alert alert-danger alert-dismissible" role="alert">
+      {{ actionError() }}
+      <button type="button" class="btn-close" aria-label="Chiudi" (click)="actionError.set(null)"></button>
+    </div>
+  }
+
+  <app-load-state [loading]="loading()" [errorMessage]="errorMessage()" (retry)="retry()" />
+
+  @if (result(); as res) {
+    @if (res.data.length === 0 && !loading()) {
+      <div class="alert alert-info">Nessun corso trovato con i filtri selezionati.</div>
+    } @else if (res.data.length > 0) {
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr>
+              <th>Titolo</th>
+              <th>Descrizione</th>
+              <th>Categoria</th>
+              <th>Durata</th>
+              <th>Obbligatorio</th>
+              <th>Stato</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (course of res.data; track course.id) {
+              <tr>
+                <td>{{ course.title }}</td>
+                <td class="small">{{ course.description }}</td>
+                <td>{{ course.category }}</td>
+                <td>{{ course.durationHours }} h</td>
+                <td>{{ course.mandatory ? 'Sì' : 'No' }}</td>
+                <td>
+                  <span class="badge" [class.text-bg-success]="course.active" [class.text-bg-secondary]="!course.active">
+                    {{ course.active ? 'Attivo' : 'Non attivo' }}
+                  </span>
+                </td>
+                <td class="text-end text-nowrap">
+                  <a class="btn btn-sm btn-outline-primary" [routerLink]="['/catalogo', course.id, 'modifica']">Modifica</a>
+                  <button type="button" class="btn btn-sm btn-outline-warning ms-1" [disabled]="!course.active"
+                          [title]="course.active ? '' : 'Il corso è già non attivo'" (click)="deactivate(course)">Disattiva</button>
+                  <button type="button" class="btn btn-sm btn-outline-danger ms-1" (click)="remove(course)">Elimina</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-pagination [pagination]="res.pagination" (pageChange)="setPage($event)" />
+    }
+  }
+</div>

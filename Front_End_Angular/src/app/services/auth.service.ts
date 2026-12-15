@@ -7,7 +7,6 @@ export interface User {
   id: string;
   firstName: string;
   lastName: string;
-  picture: string;
   fullName: string;
   role: 'user' | 'admin';
 }
@@ -17,7 +16,6 @@ export interface RegisterData {
   password: string;
   firstName: string;
   lastName: string;
-  picture?: string;
 }
 
 @Injectable({

@@ -1,0 +1,12 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const statistics_controller_1 = require("./statistics.controller");
+const validation_middleware_1 = require("../../utils/validation-middleware");
+const statistics_dto_1 = require("./statistics.dto");
+const authenticated_middleware_1 = require("../../utils/auth/authenticated.middleware");
+const require_role_middleware_1 = require("../../utils/auth/require-role.middleware");
+const router = (0, express_1.Router)();
+router.use(authenticated_middleware_1.isAuthenticated, (0, require_role_middleware_1.requireRole)('admin'));
+router.get('/academy', (0, validation_middleware_1.validate)(statistics_dto_1.QueryAcademyStatisticsDto, 'query'), statistics_controller_1.academy);
+exports.default = router;

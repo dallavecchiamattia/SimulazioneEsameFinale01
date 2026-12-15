@@ -1,0 +1,38 @@
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <div class="modal-header">
+    <h5 class="modal-title">Segna come completato</h5>
+    <button type="button" class="btn-close" aria-label="Chiudi" (click)="modal.dismiss()"></button>
+  </div>
+  <div class="modal-body">
+    <p class="mb-3">Corso: <strong>{{ assignment.courseTitleSnapshot }}</strong></p>
+    <label class="form-label" for="completedAt">Data di completamento</label>
+    <input
+      id="completedAt"
+      type="date"
+      class="form-control"
+      formControlName="completedAt"
+      [min]="assignment.assignedAt"
+      [max]="today"
+      [class.is-invalid]="form.controls.completedAt.touched && form.controls.completedAt.invalid">
+    @if (form.controls.completedAt.touched) {
+      @if (form.controls.completedAt.hasError('required')) {
+        <div class="text-danger">La data di completamento è obbligatoria</div>
+      }
+      @if (form.controls.completedAt.hasError('future')) {
+        <div class="text-danger">La data di completamento non può essere nel futuro</div>
+      }
+      @if (form.controls.completedAt.hasError('beforeAssigned')) {
+        <div class="text-danger">La data di completamento non può precedere la data di assegnazione ({{ assignment.assignedAt | date: 'dd/MM/yyyy' }})</div>
+      }
+    }
+    @if (errorMessage()) {
+      <div class="alert alert-danger mt-3 mb-0" role="alert">{{ errorMessage() }}</div>
+    }
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-outline-secondary" (click)="modal.dismiss()">Annulla</button>
+    <button type="submit" class="btn btn-success" [disabled]="submitting()">
+      {{ submitting() ? 'Salvataggio...' : 'Conferma completamento' }}
+    </button>
+  </div>
+</form>

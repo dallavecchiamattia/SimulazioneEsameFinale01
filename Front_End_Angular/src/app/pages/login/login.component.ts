@@ -1,6 +1,7 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
+import { HttpErrorResponse } from '@angular/common/http';
 import { finalize } from 'rxjs';
 import { getApiErrorMessage } from '../../utils/api-error';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -51,10 +52,13 @@ export class LoginComponent {
       .pipe(finalize(() => this.submitting.set(false)))
       .subscribe({
         next: () => {
-          const dest = this.activatedRoute.snapshot.queryParams['dest'] || '/products';
+          const dest = this.activatedRoute.snapshot.queryParams['dest'] || '/dashboard';
           this.router.navigateByUrl(dest);
         },
-        error: err => this.errorMessage.set(getApiErrorMessage(err))
+        error: err => this.errorMessage.set(
+          err instanceof HttpErrorResponse && err.status === 401
+            ? 'Email o password non corretti.'
+            : getApiErrorMessage(err))
       });
   }
 }

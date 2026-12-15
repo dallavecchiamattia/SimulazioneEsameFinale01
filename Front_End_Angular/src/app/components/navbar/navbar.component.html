@@ -1,28 +1,35 @@
-<nav class="navbar bg-primary navbar-expand">
+<nav class="navbar bg-primary navbar-expand" >
 
   <div class="container-fluid">
-    <a
-      class="navbar-brand"
-      [routerLink]="['/']">
-      ITS-CART
-    </a>
+    <a class="navbar-brand" [routerLink]="['/']">Academy</a>
     <div class="navbar-collapse justify-content-between">
-      <ul class="navbar-nav">
-        <li class="nav-item">
-          <a class="nav-link" routerLinkActive="active" routerLink="/products">Products</a>
-        </li>
+      <ul class="navbar-nav flex-wrap">
+        <ng-container *ifAuthenticated>
+          <li class="nav-item">
+            <a class="nav-link" routerLinkActive="active" routerLink="/dashboard">Dashboard</a>
+          </li>
+        </ng-container>
 
-        <li class="nav-item">
-          <a class="nav-link" routerLinkActive="active" routerLink="/products-table">Products Table</a>
-        </li>
+        <ng-container *ifHasRole="'user'">
+          <li class="nav-item">
+            <a class="nav-link" routerLinkActive="active" routerLink="/i-miei-corsi">I miei corsi</a>
+          </li>
+        </ng-container>
 
-        <li class="nav-item" *ifAuthenticated>
-          <a class="nav-link" routerLinkActive="active" routerLink="/checkout">Checkout</a>
-        </li>
-
-        <li class="nav-item" *ifHasRole="'admin'">
-          <a class="nav-link" routerLinkActive="active" routerLink="/admin">Admin</a>
-        </li>
+        <ng-container *ifHasRole="'admin'">
+          <li class="nav-item">
+            <a class="nav-link" routerLinkActive="active" routerLink="/catalogo">Catalogo corsi</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLinkActive="active" routerLink="/assegnazioni">Assegnazioni</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLinkActive="active" routerLink="/dipendenti">Dipendenti</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLinkActive="active" routerLink="/statistiche">Statistiche</a>
+          </li>
+        </ng-container>
       </ul>
       <div class="d-flex">
         <ul class="navbar-nav">
@@ -33,9 +40,6 @@
             (logout)="logout()"></app-nav-user>
 
           <ng-template #loginBtn>
-            <li class="nav-item">
-              <a class="nav-link" routerLinkActive="active" routerLink="/register">Register</a>
-            </li>
             <li class="nav-item">
               <a class="nav-link" routerLinkActive="active" routerLink="/login">Login</a>
             </li>

@@ -1,0 +1,86 @@
+<div class="container mt-4" style="max-width: 720px">
+  <h2>{{ editing ? 'Modifica assegnazione' : 'Assegna corso' }}</h2>
+
+  <app-load-state [loading]="loading()" [errorMessage]="loadError()" (retry)="load()" />
+
+  @if (!loading() && !loadError()) {
+    <form [formGroup]="form" (ngSubmit)="submit()" class="card card-body">
+      <div class="mb-3">
+        <label class="form-label" for="employeeId">Dipendente</label>
+        <select id="employeeId" class="form-select" formControlName="employeeId"
+                [class.is-invalid]="form.controls.employeeId.touched && form.controls.employeeId.invalid">
+          <option value="">Seleziona un dipendente</option>
+          @for (employee of employees(); track employee.id) {
+            <option [value]="employee.id">{{ employee.fullName }}{{ employee.username ? ' (' + employee.username + ')' : '' }}</option>
+          }
+        </select>
+        @if (form.controls.employeeId.touched && form.controls.employeeId.hasError('required')) {
+          <div class="text-danger">Seleziona un dipendente</div>
+        }
+        @if (form.controls.employeeId.hasError('server')) {
+          <div class="text-danger">{{ form.controls.employeeId.getError('server') }}</div>
+        }
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="courseId">Corso (solo corsi attivi)</label>
+        <select id="courseId" class="form-select" formControlName="courseId"
+                [class.is-invalid]="form.controls.courseId.touched && form.controls.courseId.invalid">
+          <option value="">Seleziona un corso</option>
+          @for (course of courses(); track course.id) {
+            <option [value]="course.id">{{ course.title }} · {{ course.category }} ({{ course.durationHours }} h)</option>
+          }
+        </select>
+        @if (courseInactiveHint()) {
+          <div class="form-text text-warning-emphasis">Il corso originale non è più attivo: scegli un corso attivo per salvare le modifiche.</div>
+        }
+        @if (form.controls.courseId.touched && form.controls.courseId.hasError('required')) {
+          <div class="text-danger">Seleziona un corso</div>
+        }
+        @if (form.controls.courseId.hasError('server')) {
+          <div class="text-danger">{{ form.controls.courseId.getError('server') }}</div>
+        }
+      </div>
+
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label" for="assignedAt">Data di assegnazione</label>
+          <input id="assignedAt" type="date" class="form-control" formControlName="assignedAt"
+                 [class.is-invalid]="form.controls.assignedAt.touched && form.controls.assignedAt.invalid">
+          @if (form.controls.assignedAt.touched && form.controls.assignedAt.hasError('required')) {
+            <div class="text-danger">La data di assegnazione è obbligatoria</div>
+          }
+          @if (form.controls.assignedAt.hasError('server')) {
+            <div class="text-danger">{{ form.controls.assignedAt.getError('server') }}</div>
+          }
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label" for="dueDate">Data di scadenza</label>
+          <input id="dueDate" type="date" class="form-control" formControlName="dueDate"
+                 [min]="form.controls.assignedAt.value"
+                 [class.is-invalid]="form.controls.dueDate.touched && (form.controls.dueDate.invalid || form.hasError('dueBeforeAssigned'))">
+          @if (form.controls.dueDate.touched && form.controls.dueDate.hasError('required')) {
+            <div class="text-danger">La data di scadenza è obbligatoria</div>
+          }
+          @if (form.controls.dueDate.touched && form.hasError('dueBeforeAssigned')) {
+            <div class="text-danger">La scadenza non può essere precedente alla data di assegnazione</div>
+          }
+          @if (form.controls.dueDate.hasError('server')) {
+            <div class="text-danger">{{ form.controls.dueDate.getError('server') }}</div>
+          }
+        </div>
+      </div>
+
+      @if (errorMessage()) {
+        <div class="alert alert-danger" role="alert">{{ errorMessage() }}</div>
+      }
+
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+          {{ submitting() ? 'Salvataggio...' : (editing ? 'Salva modifiche' : 'Assegna corso') }}
+        </button>
+        <a routerLink="/assegnazioni" class="btn btn-outline-secondary">Annulla</a>
+      </div>
+    </form>
+  }
+</div>

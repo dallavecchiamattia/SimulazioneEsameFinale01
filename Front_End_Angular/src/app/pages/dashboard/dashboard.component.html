@@ -1,0 +1,96 @@
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+    <div>
+      <h2 class="mb-1">Ciao, {{ user()?.firstName }}</h2>
+      <p class="text-muted mb-0">{{ isAdmin() ? 'Dashboard del referente Academy' : 'Il riepilogo della tua formazione' }}</p>
+    </div>
+    <div>
+      @if (isAdmin()) {
+        <a routerLink="/assegnazioni/nuova" class="btn btn-primary">Assegna un corso</a>
+        <a routerLink="/catalogo/nuovo" class="btn btn-outline-primary ms-2">Nuovo corso</a>
+      } @else {
+        <a routerLink="/i-miei-corsi" class="btn btn-primary">Vai ai miei corsi</a>
+      }
+    </div>
+  </div>
+
+  <app-load-state [loading]="loading()" [errorMessage]="errorMessage()" (retry)="load()" />
+
+  @if (counters(); as c) {
+    @if (isAdmin()) {
+      <div class="row g-3">
+        <div class="col-md-6 col-lg-3">
+          <a class="card text-decoration-none h-100" routerLink="/catalogo">
+            <div class="card-body">
+              <h5 class="card-title">Catalogo corsi</h5>
+              <div class="display-6">{{ c['activeCourses'] }}</div>
+              <div class="text-muted">corsi attivi su {{ c['courses'] }}</div>
+            </div>
+          </a>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <a class="card text-decoration-none h-100" routerLink="/assegnazioni">
+            <div class="card-body">
+              <h5 class="card-title">Assegnazioni</h5>
+              <div class="display-6">{{ c['assignments'] }}</div>
+              <div class="text-muted">{{ c['assigned'] }} da completare · {{ c['overdue'] }} scadute</div>
+            </div>
+          </a>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <a class="card text-decoration-none h-100" routerLink="/dipendenti">
+            <div class="card-body">
+              <h5 class="card-title">Dipendenti</h5>
+              <div class="display-6">{{ c['employees'] }}</div>
+              <div class="text-muted">dipendenti registrati</div>
+            </div>
+          </a>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <a class="card text-decoration-none h-100" routerLink="/statistiche">
+            <div class="card-body">
+              <h5 class="card-title">Statistiche</h5>
+              <div class="text-muted">Completamenti per mese e categoria</div>
+            </div>
+          </a>
+        </div>
+      </div>
+    } @else {
+      <div class="row g-3">
+        <div class="col-md-6 col-lg-3">
+          <a class="card text-decoration-none h-100" routerLink="/i-miei-corsi" [queryParams]="{ status: 'Assegnato' }">
+            <div class="card-body">
+              <div class="text-muted">Da completare</div>
+              <div class="display-5 text-primary">{{ c['toComplete'] }}</div>
+            </div>
+          </a>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <a class="card text-decoration-none h-100" routerLink="/i-miei-corsi"
+             [queryParams]="{ status: 'Assegnato', dueFrom: today, dueTo: soonLimit }">
+            <div class="card-body">
+              <div class="text-muted">In scadenza (prossimi {{ soonDays }} giorni)</div>
+              <div class="display-5 text-warning">{{ c['dueSoon'] }}</div>
+            </div>
+          </a>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <a class="card text-decoration-none h-100" routerLink="/i-miei-corsi" [queryParams]="{ status: 'Scaduto' }">
+            <div class="card-body">
+              <div class="text-muted">Scaduti</div>
+              <div class="display-5 text-danger">{{ c['overdue'] }}</div>
+            </div>
+          </a>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <a class="card text-decoration-none h-100" routerLink="/i-miei-corsi" [queryParams]="{ status: 'Completato' }">
+            <div class="card-body">
+              <div class="text-muted">Completati</div>
+              <div class="display-5 text-success">{{ c['completed'] }}</div>
+            </div>
+          </a>
+        </div>
+      </div>
+    }
+  }
+</div>

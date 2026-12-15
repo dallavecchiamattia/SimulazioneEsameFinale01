@@ -9,9 +9,19 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     });
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.UserIdentityModel = void 0;
+exports.UserIdentityModel = exports.userIdentities = void 0;
+const pg_core_1 = require("drizzle-orm/pg-core");
 const database_1 = require("../../../database");
 const user_model_1 = require("../../../api/user/user.model");
+// Schema Drizzle della tabella PostgreSQL user_identities (credenziali locali).
+exports.userIdentities = (0, pg_core_1.pgTable)('user_identities', {
+    id: (0, pg_core_1.uuid)('id').primaryKey().defaultRandom(),
+    userId: (0, pg_core_1.uuid)('user_id').notNull().references(() => user_model_1.users.id, { onDelete: 'cascade' }),
+    provider: (0, pg_core_1.text)('provider').notNull().default('local'),
+    username: (0, pg_core_1.text)('username').notNull().unique(),
+    hashedPassword: (0, pg_core_1.text)('hashed_password').notNull(),
+    createdAt: (0, pg_core_1.timestamp)('created_at', { withTimezone: true }).notNull().defaultNow()
+});
 const identitySelect = `
   SELECT
     ui.id AS "identityId",

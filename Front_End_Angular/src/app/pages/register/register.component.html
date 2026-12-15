@@ -39,7 +39,7 @@
         </div>
 
         <div class="form-outline mb-4">
-          <label class="form-label">Email Address</label>
+          <label class="form-label">Email</label>
           <input
             class="form-control"
             type="email"
@@ -54,22 +54,6 @@
           }
           @if (registerForm.controls.username.hasError('server')) {
             <div class="text-danger">{{ registerForm.controls.username.getError('server') }}</div>
-          }
-        </div>
-
-        <div class="form-outline mb-4">
-          <label class="form-label">URL immagine profilo (opzionale)</label>
-          <input
-            class="form-control"
-            type="url"
-            formControlName="picture"
-            placeholder="https://..."
-            [class.is-invalid]="registerForm.controls.picture.touched && registerForm.controls.picture.invalid">
-          @if (registerForm.controls.picture.touched && registerForm.controls.picture.hasError('pattern')) {
-            <div class="text-danger">Inserisci un URL valido (http:// o https://)</div>
-          }
-          @if (registerForm.controls.picture.hasError('server')) {
-            <div class="text-danger">{{ registerForm.controls.picture.getError('server') }}</div>
           }
         </div>
 

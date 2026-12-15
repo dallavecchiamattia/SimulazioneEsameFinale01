@@ -1,0 +1,68 @@
+<form [formGroup]="filterForm" (ngSubmit)="applyFilters()" class="filters mb-3">
+  <div class="row g-2 align-items-end">
+    <div [class]="admin() ? 'col-12 col-md-4 col-lg-3' : 'col-12 col-md-3'">
+      <label class="form-label small text-muted mb-1" for="f-search">Cerca per titolo</label>
+      <input id="f-search" type="text" class="form-control form-control-sm" placeholder="Titolo del corso" formControlName="search">
+    </div>
+    @if (admin()) {
+      <div [class]="admin() ? 'col-6 col-md-3 col-lg-2' : 'col-6 col-md'">
+        <label class="form-label small text-muted mb-1" for="f-employee">Dipendente</label>
+        <select id="f-employee" class="form-select form-select-sm" formControlName="employeeId">
+          <option value="">Tutti</option>
+          @for (employee of employees(); track employee.id) {
+            <option [value]="employee.id">{{ employee.fullName }}</option>
+          }
+        </select>
+      </div>
+      <div [class]="admin() ? 'col-6 col-md-3 col-lg-2' : 'col-6 col-md'">
+        <label class="form-label small text-muted mb-1" for="f-course">Corso</label>
+        <select id="f-course" class="form-select form-select-sm" formControlName="courseId">
+          <option value="">Tutti</option>
+          @for (course of courses(); track course.id) {
+            <option [value]="course.id">{{ course.title }}</option>
+          }
+        </select>
+      </div>
+    }
+    <div [class]="admin() ? 'col-6 col-md-3 col-lg-2' : 'col-6 col-md'">
+      <label class="form-label small text-muted mb-1" for="f-categoria">Categoria</label>
+      <select id="f-categoria" class="form-select form-select-sm" formControlName="categoria">
+        <option value="">Tutte</option>
+        @for (category of categories(); track category) {
+          <option [value]="category">{{ category }}</option>
+        }
+      </select>
+    </div>
+    <div [class]="admin() ? 'col-6 col-md-3 col-lg-2' : 'col-6 col-md'">
+      <label class="form-label small text-muted mb-1" for="f-status">Stato</label>
+      <select id="f-status" class="form-select form-select-sm" formControlName="status">
+        <option value="">Tutti</option>
+        @for (status of statuses; track status) {
+          <option [value]="status">{{ status }}</option>
+        }
+      </select>
+    </div>
+    @if (admin()) {
+      <div [class]="admin() ? 'col-6 col-md-3 col-lg-2' : 'col-6 col-md'">
+        <label class="form-label small text-muted mb-1" for="f-assigned-from">Assegnato dal</label>
+        <input id="f-assigned-from" type="date" class="form-control form-control-sm" formControlName="assignedFrom">
+      </div>
+      <div [class]="admin() ? 'col-6 col-md-3 col-lg-2' : 'col-6 col-md'">
+        <label class="form-label small text-muted mb-1" for="f-assigned-to">Assegnato al</label>
+        <input id="f-assigned-to" type="date" class="form-control form-control-sm" formControlName="assignedTo">
+      </div>
+    }
+    <div [class]="admin() ? 'col-6 col-md-3 col-lg-2' : 'col-6 col-md'">
+      <label class="form-label small text-muted mb-1" for="f-due-from">Scadenza dal</label>
+      <input id="f-due-from" type="date" class="form-control form-control-sm" formControlName="dueFrom">
+    </div>
+    <div [class]="admin() ? 'col-6 col-md-3 col-lg-2' : 'col-6 col-md'">
+      <label class="form-label small text-muted mb-1" for="f-due-to">Scadenza al</label>
+      <input id="f-due-to" type="date" class="form-control form-control-sm" formControlName="dueTo">
+    </div>
+    <div class="col-12 col-md-auto ms-md-auto text-md-end">
+      <button type="submit" class="btn btn-primary btn-sm">Filtra</button>
+      <button type="button" class="btn btn-outline-secondary btn-sm ms-1" (click)="resetFilters()">Reset</button>
+    </div>
+  </div>
+</form>

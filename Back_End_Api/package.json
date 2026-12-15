@@ -11,7 +11,9 @@
     "start:prod": "node dist/src/index.js",
     "build": "tsc",
     "db:init": "tsx db-init.ts",
-    "db:seed": "tsx seed.ts"
+    "db:seed": "tsx seed.ts",
+    "assignments:expire": "tsx expire-assignments.ts",
+    "assignments:expire:prod": "node dist/expire-assignments.js"
   },
   "dependencies": {
     "@neon/config": "^1.14.22",

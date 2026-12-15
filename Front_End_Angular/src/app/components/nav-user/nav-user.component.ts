@@ -18,17 +18,7 @@ export class NavUserComponent {
 
   logoutEvent = output({ alias: 'logout' });
 
-  // Avatar di fallback per gli utenti registrati senza immagine profilo.
-  protected readonly defaultPicture = 'avatar-placeholder.svg';
-
   logout() {
     this.logoutEvent.emit();
-  }
-
-  onPictureError(event: Event) {
-    const image = event.target as HTMLImageElement;
-    if (image.getAttribute('src') !== this.defaultPicture) {
-      image.src = this.defaultPicture;
-    }
   }
 }

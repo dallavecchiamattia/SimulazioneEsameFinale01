@@ -21,7 +21,9 @@ exports.me = me;
 // Solo admin (route protetta con requireRole('admin')): esempio di pagina/API riservata.
 const list = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const users = yield user_service_1.default.findAll();
+        // req.query e' gia' validato e convertito da validate(QueryUserDto, 'query').
+        const filters = req.query;
+        const users = yield user_service_1.default.find(filters);
         res.json(users);
     }
     catch (err) {

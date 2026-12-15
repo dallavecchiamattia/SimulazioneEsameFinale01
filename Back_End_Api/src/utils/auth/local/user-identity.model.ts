@@ -1,6 +1,17 @@
+import { pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { query } from "../../../database";
-import { mapUserRow, UserRow } from "../../../api/user/user.model";
+import { mapUserRow, UserRow, users } from "../../../api/user/user.model";
 import { UserIdentity } from "./user-identity.entity";
+
+// Schema Drizzle della tabella PostgreSQL user_identities (credenziali locali).
+export const userIdentities = pgTable('user_identities', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  provider: text('provider').notNull().default('local'),
+  username: text('username').notNull().unique(),
+  hashedPassword: text('hashed_password').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+});
 
 type UserIdentityRow = UserRow & {
   identityId: string;

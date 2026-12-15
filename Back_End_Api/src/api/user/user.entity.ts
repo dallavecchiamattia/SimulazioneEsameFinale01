@@ -7,3 +7,9 @@ export type User = {
   fullName: string;
   role: UserRole;
 }
+
+// Elemento della lista dipendenti (utenti con ruolo 'user') per gli admin:
+// lo username proviene da user_identities, mai password o hash.
+export type UserListItem = User & {
+  username: string | null;
+}

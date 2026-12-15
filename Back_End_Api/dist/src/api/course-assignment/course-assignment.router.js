@@ -10,7 +10,7 @@ const require_role_middleware_1 = require("../../utils/auth/require-role.middlew
 const router = (0, express_1.Router)();
 const validateIdParams = (0, validation_middleware_1.validate)(id_params_1.IdParams, 'params');
 router.use(authenticated_middleware_1.isAuthenticated);
-router.get('/', course_assignment_controller_1.list);
+router.get('/', (0, validation_middleware_1.validate)(course_assignment_dto_1.QueryCourseAssignmentDto, 'query'), course_assignment_controller_1.list);
 router.get('/:id', validateIdParams, course_assignment_controller_1.detail);
 router.post('/', (0, require_role_middleware_1.requireRole)('admin'), (0, validation_middleware_1.validate)(course_assignment_dto_1.CreateCourseAssignmentDto, 'body'), course_assignment_controller_1.create);
 router.put('/:id', (0, require_role_middleware_1.requireRole)('admin'), validateIdParams, (0, validation_middleware_1.validate)(course_assignment_dto_1.UpdateCourseAssignmentDto, 'body'), course_assignment_controller_1.update);

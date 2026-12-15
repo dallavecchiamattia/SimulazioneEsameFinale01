@@ -1,12 +1,16 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, count, desc, eq, gte, ilike, lt, lte, SQL, sql } from "drizzle-orm";
 import { db } from "../../database";
 import { ValidationError } from "../../errors/validation-error";
 import { NotFoundError } from "../../errors/not-found.error";
+import { ForbiddenError } from "../../errors/forbidden.error";
+import { Paginated, pageOffset, paginated } from "../../utils/pagination";
+import { containsPattern } from "../../utils/query-params";
 import { CourseModel } from "../course/course.model";
 import { users } from "../user/user.model";
 import { User } from "../user/user.entity";
-import { CourseAssignment } from "./course-assignment.entity";
+import { CourseAssignment, CourseAssignmentDetail } from "./course-assignment.entity";
 import { CourseAssignmentModel } from "./course-assignment.model";
+import { QueryCourseAssignmentDto } from "./course-assignment.dto";
 
 type AssignmentActor = Pick<User, 'id' | 'role'>;
 
@@ -32,31 +36,106 @@ function invalidField(property: string, value: unknown, message: string): Valida
   } as any]);
 }
 
+// Colonne dell'assegnazione + dati dal corso (LEFT JOIN) e dal dipendente.
+const detailColumns = {
+  id: CourseAssignmentModel.id,
+  courseId: CourseAssignmentModel.courseId,
+  employeeId: CourseAssignmentModel.employeeId,
+  assignedAt: CourseAssignmentModel.assignedAt,
+  dueDate: CourseAssignmentModel.dueDate,
+  status: CourseAssignmentModel.status,
+  completedAt: CourseAssignmentModel.completedAt,
+  courseTitleSnapshot: CourseAssignmentModel.courseTitleSnapshot,
+  courseCategorySnapshot: CourseAssignmentModel.courseCategorySnapshot,
+  createdAt: CourseAssignmentModel.createdAt,
+  courseDurationHours: CourseModel.durationHours,
+  employeeFullName: sql<string>`${users.firstName} || ' ' || ${users.lastName}`
+};
+
 function todayDateOnly(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
 export class CourseAssignmentService {
 
-  async find(actor: AssignmentActor): Promise<CourseAssignment[]> {
-    const condition = actor.role === 'admin'
-      ? undefined
-      : eq(CourseAssignmentModel.employeeId, actor.id);
-    const rows = await db
-      .select()
-      .from(CourseAssignmentModel)
-      .where(condition)
-      .orderBy(desc(CourseAssignmentModel.assignedAt), desc(CourseAssignmentModel.createdAt));
-    return rows;
+  async find(filters: QueryCourseAssignmentDto, actor: AssignmentActor): Promise<Paginated<CourseAssignmentDetail>> {
+    const {
+      employeeId, courseId, categoria, status,
+      assignedFrom, assignedTo, dueFrom, dueTo,
+      search, page, limit
+    } = filters;
+    const conditions: SQL[] = [];
+
+    // Vincolo di proprieta': un utente non admin vede solo le proprie assegnazioni
+    // e non puo' chiedere quelle di un altro dipendente tramite employeeId.
+    if (actor.role === 'admin') {
+      if (employeeId !== undefined) {
+        conditions.push(eq(CourseAssignmentModel.employeeId, employeeId));
+      }
+    } else {
+      if (employeeId !== undefined && employeeId !== actor.id) {
+        throw new ForbiddenError();
+      }
+      conditions.push(eq(CourseAssignmentModel.employeeId, actor.id));
+    }
+
+    if (courseId !== undefined) {
+      conditions.push(eq(CourseAssignmentModel.courseId, courseId));
+    }
+    if (categoria !== undefined) {
+      conditions.push(sql`lower(${CourseAssignmentModel.courseCategorySnapshot}) = lower(${categoria})`);
+    }
+    if (status !== undefined) {
+      conditions.push(eq(CourseAssignmentModel.status, status));
+    }
+    if (assignedFrom !== undefined) {
+      conditions.push(gte(CourseAssignmentModel.assignedAt, assignedFrom));
+    }
+    if (assignedTo !== undefined) {
+      conditions.push(lte(CourseAssignmentModel.assignedAt, assignedTo));
+    }
+    if (dueFrom !== undefined) {
+      conditions.push(gte(CourseAssignmentModel.dueDate, dueFrom));
+    }
+    if (dueTo !== undefined) {
+      conditions.push(lte(CourseAssignmentModel.dueDate, dueTo));
+    }
+    if (search !== undefined) {
+      conditions.push(ilike(CourseAssignmentModel.courseTitleSnapshot, containsPattern(search)));
+    }
+
+    // Stesse condizioni (filtri + autorizzazione) per dati e conteggio totale.
+    const where = and(...conditions);
+    const [rows, [{ totalItems }]] = await Promise.all([
+      db
+        .select(detailColumns)
+        .from(CourseAssignmentModel)
+        .leftJoin(CourseModel, eq(CourseModel.id, CourseAssignmentModel.courseId))
+        .innerJoin(users, eq(users.id, CourseAssignmentModel.employeeId))
+        .where(where)
+        .orderBy(
+          desc(CourseAssignmentModel.assignedAt),
+          desc(CourseAssignmentModel.createdAt),
+          desc(CourseAssignmentModel.id))
+        .limit(limit)
+        .offset(pageOffset(page, limit)),
+      db
+        .select({ totalItems: count() })
+        .from(CourseAssignmentModel)
+        .where(where)
+    ]);
+    return paginated(rows, page, limit, totalItems);
   }
 
-  async getById(id: string, actor: AssignmentActor): Promise<CourseAssignment | null> {
+  async getById(id: string, actor: AssignmentActor): Promise<CourseAssignmentDetail | null> {
     const condition = actor.role === 'admin'
       ? eq(CourseAssignmentModel.id, id)
       : and(eq(CourseAssignmentModel.id, id), eq(CourseAssignmentModel.employeeId, actor.id));
     const rows = await db
-      .select()
+      .select(detailColumns)
       .from(CourseAssignmentModel)
+      .leftJoin(CourseModel, eq(CourseModel.id, CourseAssignmentModel.courseId))
+      .innerJoin(users, eq(users.id, CourseAssignmentModel.employeeId))
       .where(condition)
       .limit(1);
     return rows[0] ?? null;
@@ -239,6 +318,24 @@ export class CourseAssignmentService {
         .returning();
       return updated ?? null;
     });
+  }
+
+  // Task 9: porta a 'Scaduto' le assegnazioni 'Assegnato' con due_date gia' passata
+  // (data attuale > due_date: se la scadenza e' oggi restano 'Assegnato').
+  // Il confronto avviene nel database tra DATE (due_date) e CURRENT_DATE, la stessa
+  // data usata come default di assigned_at: nessun problema di fuso orario JS.
+  // Idempotente: tocca solo righe ancora 'Assegnato'; completed_at non viene modificato.
+  // Restituisce il numero di assegnazioni aggiornate.
+  async expireOverdue(): Promise<number> {
+    const rows = await db
+      .update(CourseAssignmentModel)
+      .set({ status: 'Scaduto' })
+      .where(and(
+        eq(CourseAssignmentModel.status, 'Assegnato'),
+        lt(CourseAssignmentModel.dueDate, sql`CURRENT_DATE`)
+      ))
+      .returning({ id: CourseAssignmentModel.id });
+    return rows.length;
   }
 
   async remove(id: string): Promise<boolean> {

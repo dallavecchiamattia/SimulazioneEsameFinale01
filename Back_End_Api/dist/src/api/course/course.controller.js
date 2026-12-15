@@ -18,7 +18,7 @@ const not_found_error_1 = require("../../errors/not-found.error");
 const list = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
     try {
         const onlyActive = req.user.role !== 'admin';
-        const results = yield course_service_1.default.find(onlyActive);
+        const results = yield course_service_1.default.find(req.query, onlyActive);
         res.json(results);
     }
     catch (err) {

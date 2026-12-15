@@ -1,0 +1,59 @@
+<div class="container mt-4">
+  <a [routerLink]="backLink()" class="btn btn-outline-secondary btn-sm">Torna all'elenco</a>
+
+  <app-load-state [loading]="loading()" [errorMessage]="errorMessage()" (retry)="retry()" />
+
+  @if (successMessage()) {
+    <div class="alert alert-success alert-dismissible mt-3" role="alert">
+      {{ successMessage() }}
+      <button type="button" class="btn-close" aria-label="Chiudi" (click)="successMessage.set(null)"></button>
+    </div>
+  }
+  @if (actionError()) {
+    <div class="alert alert-danger mt-3" role="alert">{{ actionError() }}</div>
+  }
+
+  @if (assignment(); as a) {
+    @let due = dueInfo(a);
+    <div class="card mt-3">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">{{ a.courseTitleSnapshot }}</h4>
+        <app-status-badge [status]="a.status" />
+      </div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          @if (isAdmin()) {
+            <dt class="col-sm-3">Dipendente</dt>
+            <dd class="col-sm-9">{{ a.employeeFullName }}</dd>
+          }
+          <dt class="col-sm-3">Categoria</dt>
+          <dd class="col-sm-9">{{ a.courseCategorySnapshot }}</dd>
+          <dt class="col-sm-3">Durata prevista</dt>
+          <dd class="col-sm-9">{{ a.courseDurationHours !== null ? a.courseDurationHours + ' ore' : 'non disponibile (corso eliminato)' }}</dd>
+          <dt class="col-sm-3">Data di assegnazione</dt>
+          <dd class="col-sm-9">{{ a.assignedAt | date: 'dd/MM/yyyy' }}</dd>
+          <dt class="col-sm-3">Data di scadenza</dt>
+          <dd class="col-sm-9">
+            {{ a.dueDate | date: 'dd/MM/yyyy' }}
+            @if (due) {
+              <span class="ms-2 fw-semibold" [class.text-danger]="due.level === 'danger'" [class.text-warning-emphasis]="due.level === 'warning'">({{ due.label }})</span>
+            }
+          </dd>
+          <dt class="col-sm-3">Data di completamento</dt>
+          <dd class="col-sm-9">{{ a.completedAt ? (a.completedAt | date: 'dd/MM/yyyy') : '—' }}</dd>
+        </dl>
+      </div>
+      <div class="card-footer d-flex gap-2 flex-wrap">
+        @if (!isAdmin() && canComplete(a)) {
+          <button type="button" class="btn btn-success" (click)="complete(a)">Completa</button>
+        }
+        @if (isAdmin()) {
+          <a class="btn btn-outline-primary" [class.disabled]="!canChange(a)" [attr.aria-disabled]="!canChange(a)"
+             [routerLink]="['/assegnazioni', a.id, 'modifica']">Modifica</a>
+          <button type="button" class="btn btn-outline-warning" [disabled]="!canChange(a)" (click)="cancel(a)">Annulla assegnazione</button>
+          <button type="button" class="btn btn-outline-danger" (click)="remove(a)">Elimina</button>
+        }
+      </div>
+    </div>
+  }
+</div>

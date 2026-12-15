@@ -1,103 +1,94 @@
 {
-  "hash": "6a9486bb",
-  "configHash": "b8e9e1e9",
+  "hash": "13f920b6",
+  "configHash": "8f1b8c2c",
   "lockfileHash": "11521c35",
-  "browserHash": "cdc3675f",
+  "browserHash": "127383da",
   "optimized": {
     "@angular/common": {
       "src": "../../../../../../node_modules/@angular/common/fesm2022/common.mjs",
       "file": "@angular_common.js",
-      "fileHash": "e59a8a51",
+      "fileHash": "b4675166",
       "needsInterop": false
     },
     "@angular/common/http": {
       "src": "../../../../../../node_modules/@angular/common/fesm2022/http.mjs",
       "file": "@angular_common_http.js",
-      "fileHash": "512ddfaa",
+      "fileHash": "6f50cb55",
       "needsInterop": false
     },
     "@angular/common/locales/extra/it": {
       "src": "../../../../../../node_modules/@angular/common/locales/extra/it.js",
       "file": "@angular_common_locales_extra_it.js",
-      "fileHash": "df7faeb9",
+      "fileHash": "52bc3270",
       "needsInterop": false
     },
     "@angular/common/locales/it": {
       "src": "../../../../../../node_modules/@angular/common/locales/it.js",
       "file": "@angular_common_locales_it.js",
-      "fileHash": "29b108d0",
+      "fileHash": "af698001",
       "needsInterop": false
     },
     "@angular/core": {
       "src": "../../../../../../node_modules/@angular/core/fesm2022/core.mjs",
       "file": "@angular_core.js",
-      "fileHash": "271088bd",
+      "fileHash": "f023fead",
       "needsInterop": false
     },
     "@angular/core/rxjs-interop": {
       "src": "../../../../../../node_modules/@angular/core/fesm2022/rxjs-interop.mjs",
       "file": "@angular_core_rxjs-interop.js",
-      "fileHash": "e152cbd7",
+      "fileHash": "b948be43",
       "needsInterop": false
     },
     "@angular/forms": {
       "src": "../../../../../../node_modules/@angular/forms/fesm2022/forms.mjs",
       "file": "@angular_forms.js",
-      "fileHash": "a8b167c0",
+      "fileHash": "77a01a06",
       "needsInterop": false
     },
     "@angular/platform-browser": {
       "src": "../../../../../../node_modules/@angular/platform-browser/fesm2022/platform-browser.mjs",
       "file": "@angular_platform-browser.js",
-      "fileHash": "503e64fa",
+      "fileHash": "b279e90a",
       "needsInterop": false
     },
     "@angular/router": {
       "src": "../../../../../../node_modules/@angular/router/fesm2022/router.mjs",
       "file": "@angular_router.js",
-      "fileHash": "430ebdfc",
+      "fileHash": "3375d812",
       "needsInterop": false
     },
     "@ng-bootstrap/ng-bootstrap": {
       "src": "../../../../../../node_modules/@ng-bootstrap/ng-bootstrap/fesm2022/ng-bootstrap.mjs",
       "file": "@ng-bootstrap_ng-bootstrap.js",
-      "fileHash": "039819a1",
-      "needsInterop": false
-    },
-    "@ng-bootstrap/ng-bootstrap/tooltip": {
-      "src": "../../../../../../node_modules/@ng-bootstrap/ng-bootstrap/fesm2022/ng-bootstrap-ng-bootstrap-tooltip.mjs",
-      "file": "@ng-bootstrap_ng-bootstrap_tooltip.js",
-      "fileHash": "80c03916",
+      "fileHash": "748f4dc9",
       "needsInterop": false
     },
     "lodash": {
       "src": "../../../../../../node_modules/lodash/lodash.js",
       "file": "lodash.js",
-      "fileHash": "d70c29e8",
+      "fileHash": "f09937f7",
       "needsInterop": true
     },
     "rxjs": {
       "src": "../../../../../../node_modules/rxjs/dist/esm5/index.js",
       "file": "rxjs.js",
-      "fileHash": "150b8c51",
+      "fileHash": "0a5ab26e",
       "needsInterop": false
     }
   },
   "chunks": {
-    "chunk-TWW5OUN2": {
-      "file": "chunk-TWW5OUN2.js"
+    "chunk-V7ZJT4GY": {
+      "file": "chunk-V7ZJT4GY.js"
+    },
+    "chunk-IRMQK4AV": {
+      "file": "chunk-IRMQK4AV.js"
     },
     "chunk-DTWO22XX": {
       "file": "chunk-DTWO22XX.js"
     },
     "chunk-7QCKHTB7": {
       "file": "chunk-7QCKHTB7.js"
-    },
-    "chunk-V7ZJT4GY": {
-      "file": "chunk-V7ZJT4GY.js"
-    },
-    "chunk-IRMQK4AV": {
-      "file": "chunk-IRMQK4AV.js"
     },
     "chunk-4DJW6FPO": {
       "file": "chunk-4DJW6FPO.js"

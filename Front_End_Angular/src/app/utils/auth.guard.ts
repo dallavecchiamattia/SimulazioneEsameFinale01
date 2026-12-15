@@ -18,3 +18,13 @@ export const authGuard: CanActivateFn = (
     map(() => authSrv.isAuthenticated() ? true : loginRedirect())
   );
 };
+
+// Rotta '': dashboard se autenticato, altrimenti login.
+export const homeGuard: CanActivateFn = () => {
+  const authSrv = inject(AuthService);
+  const router = inject(Router);
+
+  return authSrv.whenReady().pipe(
+    map(() => router.createUrlTree([authSrv.isAuthenticated() ? '/dashboard' : '/login']))
+  );
+};
