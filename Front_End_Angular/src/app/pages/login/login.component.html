@@ -1,0 +1,63 @@
+<div class="container mt-5">
+  <div class="row">
+    <div class="col col-lg-4"></div>
+
+    <div class="col col-lg-4 col-md-12 border rounded p-4">
+      <h3 class="text-center mb-4">Accedi</h3>
+
+      @if (registered()) {
+        <div class="alert alert-success" role="alert">
+          Registrazione completata. Ora puoi effettuare il login.
+        </div>
+      }
+
+      <form [formGroup]="loginForm" (ngSubmit)="login()">
+        <div class="form-outline mb-4">
+          <label class="form-label">Email Address</label>
+          <input
+            class="form-control"
+            type="email"
+            formControlName="username"
+            autocomplete="username"
+            [class.is-invalid]="loginForm.controls.username.touched && loginForm.controls.username.invalid">
+          @if (loginForm.controls.username.touched && loginForm.controls.username.hasError('required')) {
+            <div class="text-danger">L'email è obbligatoria</div>
+          }
+        </div>
+
+        <div class="form-outline mb-4">
+          <label class="form-label">Password</label>
+          <input
+            class="form-control"
+            type="password"
+            formControlName="password"
+            autocomplete="current-password"
+            [class.is-invalid]="loginForm.controls.password.touched && loginForm.controls.password.invalid">
+          @if (loginForm.controls.password.touched && loginForm.controls.password.hasError('required')) {
+            <div class="text-danger">La password è obbligatoria</div>
+          }
+        </div>
+
+        @if (errorMessage()) {
+          <div class="alert alert-danger" role="alert">
+            {{ errorMessage() }}
+          </div>
+        }
+
+        <div class="text-center">
+          <button
+            [disabled]="loginForm.invalid || submitting()"
+            type="submit"
+            class="btn btn-primary btn-block mb-4">
+            {{ submitting() ? 'Accesso in corso...' : 'Accedi' }}
+          </button>
+        </div>
+
+        <div class="text-center">
+          Non hai un account? <a routerLink="/register">Registrati</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</div>

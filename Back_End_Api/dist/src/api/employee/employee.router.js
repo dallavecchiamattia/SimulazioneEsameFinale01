@@ -1,0 +1,14 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const employee_controller_1 = require("./employee.controller");
+const validation_middleware_1 = require("../../utils/validation-middleware");
+const id_params_1 = require("../../utils/id-params");
+const authenticated_middleware_1 = require("../../utils/auth/authenticated.middleware");
+const require_role_middleware_1 = require("../../utils/auth/require-role.middleware");
+const router = (0, express_1.Router)();
+const validateIdParams = (0, validation_middleware_1.validate)(id_params_1.IdParams, 'params');
+router.use(authenticated_middleware_1.isAuthenticated);
+router.get('/', (0, require_role_middleware_1.requireRole)('admin'), employee_controller_1.list);
+router.get('/:id', (0, require_role_middleware_1.requireRole)('admin'), validateIdParams, employee_controller_1.detail);
+exports.default = router;

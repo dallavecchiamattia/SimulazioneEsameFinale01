@@ -1,0 +1,43 @@
+<form [formGroup]="filterForm" (ngSubmit)="applyFilters()">
+  <div class="row align-items-end">
+    <div class="col">
+      <label class="form-label">Name:</label>
+      <input
+        type="text"
+        class="form-control"
+        placeholder="Product name"
+        formControlName="name"
+        >
+    </div>
+    <div class="col">
+      <label class="form-label">Min Price:</label>
+      <input
+        type="number"
+        class="form-control"
+        min="0"
+        formControlName="minPrice"
+        [class.is-invalid]="filterForm.get('minPrice')?.touched && filterForm.get('minPrice')?.invalid"
+        >
+      @if (filterForm.get('minPrice')?.touched && filterForm.get('minPrice')?.hasError('min')) {
+        <div class="text-danger">Il prezzo minimo non può essere negativo</div>
+      }
+    </div>
+    <div class="col">
+      <label class="form-label">Max Price:</label>
+      <input
+        type="number"
+        class="form-control"
+        min="0"
+        formControlName="maxPrice"
+        [class.is-invalid]="filterForm.get('maxPrice')?.touched && filterForm.get('maxPrice')?.invalid"
+        >
+      @if (filterForm.get('maxPrice')?.touched && filterForm.get('maxPrice')?.hasError('min')) {
+        <div class="text-danger">Il prezzo massimo non può essere negativo</div>
+      }
+    </div>
+    <div class="col">
+      <button type="submit" class="btn btn-primary">Search</button>
+      <button type="button" class="btn btn-outline-secondary ms-2" (click)="resetFilters()">Reset</button>
+    </div>
+  </div>
+</form>

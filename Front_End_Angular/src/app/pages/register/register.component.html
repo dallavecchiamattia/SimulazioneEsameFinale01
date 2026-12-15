@@ -1,0 +1,131 @@
+<div class="container mt-5">
+  <div class="row">
+    <div class="col col-lg-4"></div>
+
+    <div class="col col-lg-4 col-md-12 border rounded p-4">
+      <h3 class="text-center mb-4">Registrati</h3>
+
+      <form [formGroup]="registerForm" (ngSubmit)="register()">
+        <div class="form-outline mb-4">
+          <label class="form-label">Nome</label>
+          <input
+            class="form-control"
+            type="text"
+            formControlName="firstName"
+            autocomplete="given-name"
+            [class.is-invalid]="registerForm.controls.firstName.touched && registerForm.controls.firstName.invalid">
+          @if (registerForm.controls.firstName.touched && registerForm.controls.firstName.hasError('required')) {
+            <div class="text-danger">Il nome è obbligatorio</div>
+          }
+          @if (registerForm.controls.firstName.hasError('server')) {
+            <div class="text-danger">{{ registerForm.controls.firstName.getError('server') }}</div>
+          }
+        </div>
+
+        <div class="form-outline mb-4">
+          <label class="form-label">Cognome</label>
+          <input
+            class="form-control"
+            type="text"
+            formControlName="lastName"
+            autocomplete="family-name"
+            [class.is-invalid]="registerForm.controls.lastName.touched && registerForm.controls.lastName.invalid">
+          @if (registerForm.controls.lastName.touched && registerForm.controls.lastName.hasError('required')) {
+            <div class="text-danger">Il cognome è obbligatorio</div>
+          }
+          @if (registerForm.controls.lastName.hasError('server')) {
+            <div class="text-danger">{{ registerForm.controls.lastName.getError('server') }}</div>
+          }
+        </div>
+
+        <div class="form-outline mb-4">
+          <label class="form-label">Email Address</label>
+          <input
+            class="form-control"
+            type="email"
+            formControlName="username"
+            autocomplete="email"
+            [class.is-invalid]="registerForm.controls.username.touched && registerForm.controls.username.invalid">
+          @if (registerForm.controls.username.touched && registerForm.controls.username.hasError('required')) {
+            <div class="text-danger">L'email è obbligatoria</div>
+          }
+          @if (registerForm.controls.username.touched && registerForm.controls.username.hasError('email')) {
+            <div class="text-danger">Inserisci un indirizzo email valido</div>
+          }
+          @if (registerForm.controls.username.hasError('server')) {
+            <div class="text-danger">{{ registerForm.controls.username.getError('server') }}</div>
+          }
+        </div>
+
+        <div class="form-outline mb-4">
+          <label class="form-label">URL immagine profilo (opzionale)</label>
+          <input
+            class="form-control"
+            type="url"
+            formControlName="picture"
+            placeholder="https://..."
+            [class.is-invalid]="registerForm.controls.picture.touched && registerForm.controls.picture.invalid">
+          @if (registerForm.controls.picture.touched && registerForm.controls.picture.hasError('pattern')) {
+            <div class="text-danger">Inserisci un URL valido (http:// o https://)</div>
+          }
+          @if (registerForm.controls.picture.hasError('server')) {
+            <div class="text-danger">{{ registerForm.controls.picture.getError('server') }}</div>
+          }
+        </div>
+
+        <div class="form-outline mb-4">
+          <label class="form-label">Password</label>
+          <input
+            class="form-control"
+            type="password"
+            formControlName="password"
+            autocomplete="new-password"
+            [class.is-invalid]="registerForm.controls.password.touched && registerForm.controls.password.invalid">
+          @if ((registerForm.controls.password.touched || registerForm.controls.password.dirty) && registerForm.controls.password.hasError('passwordPattern')) {
+            <div class="text-danger">
+              La password deve avere almeno 8 caratteri, una maiuscola, una minuscola, un numero e un carattere speciale.
+            </div>
+          }
+          @if (registerForm.controls.password.hasError('server')) {
+            <div class="text-danger">{{ registerForm.controls.password.getError('server') }}</div>
+          }
+        </div>
+
+        <div class="form-outline mb-4">
+          <label class="form-label">Conferma password</label>
+          <input
+            class="form-control"
+            type="password"
+            formControlName="confirmPassword"
+            autocomplete="new-password"
+            [class.is-invalid]="registerForm.controls.confirmPassword.touched && registerForm.controls.confirmPassword.invalid">
+          @if (registerForm.controls.confirmPassword.touched && registerForm.controls.confirmPassword.hasError('required')) {
+            <div class="text-danger">La conferma password è obbligatoria</div>
+          }
+          @if (registerForm.hasError('passwordsMismatch') && registerForm.controls.confirmPassword.value && (registerForm.controls.confirmPassword.touched || registerForm.controls.confirmPassword.dirty)) {
+            <div class="text-danger">Le password non coincidono</div>
+          }
+        </div>
+
+        @if (errorMessage()) {
+          <div class="alert alert-danger" role="alert">
+            {{ errorMessage() }}
+          </div>
+        }
+
+        <div class="text-center">
+          <button
+            [disabled]="registerForm.invalid || submitting()"
+            type="submit"
+            class="btn btn-primary btn-block mb-4">
+            {{ submitting() ? 'Registrazione in corso...' : 'Registrati' }}
+          </button>
+        </div>
+
+        <div class="text-center">
+          Hai già un account? <a routerLink="/login">Accedi</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

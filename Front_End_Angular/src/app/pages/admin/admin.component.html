@@ -1,0 +1,44 @@
+<div class="container mt-5">
+  <h3>Utenti registrati (solo admin)</h3>
+
+  @if (errorMessage()) {
+    <div class="alert alert-danger mt-3 d-flex justify-content-between align-items-center" role="alert">
+      <span>{{ errorMessage() }}</span>
+      <button type="button" class="btn btn-sm btn-outline-danger" (click)="retry()">Riprova</button>
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="d-flex justify-content-center mt-4">
+      <div class="spinner-border" role="status">
+        <span class="visually-hidden">Caricamento...</span>
+      </div>
+    </div>
+  }
+
+  @let users = users$ | async;
+  @if (!loading() && !errorMessage() && users?.length === 0) {
+    <div class="alert alert-info mt-3">Nessun utente trovato.</div>
+  }
+
+  @if (!errorMessage() && users && users.length > 0) {
+    <table class="table table-striped mt-3">
+      <thead>
+        <tr>
+          <th></th>
+          <th>Nome</th>
+          <th>Ruolo</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (user of users; track user.id) {
+          <tr>
+            <td><img [src]="user.picture || 'avatar-placeholder.svg'" class="nav-user-avatar" alt="{{ user.fullName }}"></td>
+            <td>{{ user.fullName }}</td>
+            <td>{{ user.role }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>

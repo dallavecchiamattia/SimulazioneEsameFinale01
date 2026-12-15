@@ -1,0 +1,13 @@
+<li class="nav-item" ngbDropdown display="dynamic" placement="bottom-end">
+  <a class="nav-link p-0" tabindex="0" ngbDropdownToggle role="button">
+    <img
+      [src]="user().picture || defaultPicture"
+      (error)="onPictureError($event)"
+      class="nav-user-avatar"
+      alt="{{ user().fullName }}">
+    {{ user().fullName }}
+  </a>
+  <div ngbDropdownMenu class="dropdown-menu">
+    <a ngbDropdownItem (click)="logout()">Logout</a>
+  </div>
+</li>

@@ -1,0 +1,17 @@
+<div class="container-fluid mt-5">
+  @if (cartSrv.error()) {
+    <div class="alert alert-warning alert-dismissible" role="alert">
+      {{ cartSrv.error() }}
+      <button type="button" class="btn-close" aria-label="Chiudi" (click)="cartSrv.clearError()"></button>
+    </div>
+  }
+
+  <div class="row">
+    <div class="col">
+      <router-outlet></router-outlet>
+    </div>
+    <div class="col side-cart" *ifAuthenticated>
+      <app-side-cart></app-side-cart>
+    </div>
+  </div>
+</div>
